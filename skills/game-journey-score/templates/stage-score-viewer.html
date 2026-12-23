@@ -1,0 +1,1458 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <title>__PAGE_TITLE__</title>
+  <style>
+    :root {
+      --font-sans: Inter, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", ui-sans-serif, system-ui, -apple-system, sans-serif;
+      --color-stroke: #ebebeb;
+      --color-page: #f7f7f7;
+      --color-white: #ffffff;
+      --color-title: #0a0a0a;
+      --color-content: #262626;
+      --color-secondary: #666666;
+      --color-caption: #999999;
+      --color-theme: #0935E5;
+      --stage-active: #d9381e;
+      --stage-active: oklch(0.58 0.22 25);
+      --stage-hint: rgba(0, 0, 0, 0.4);
+      --stage-hint: oklch(0 0 none / 0.4);
+      --max-width-page: 640px;
+    }
+
+    html.dark {
+      color-scheme: dark;
+      --color-page: #111111;
+      --color-white: #171717;
+      --color-stroke: #2e2e2e;
+      --color-title: #f5f5f5;
+      --color-content: #d4d4d4;
+      --color-secondary: #999999;
+      --color-caption: #666666;
+      --color-theme: #3874F6;
+      --stage-active: #ef5b3e;
+      --stage-active: oklch(0.66 0.2 25);
+      --stage-hint: rgba(255, 255, 255, 0.4);
+      --stage-hint: oklch(1 0 none / 0.4);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-synthesis: none;
+      -webkit-font-smoothing: antialiased;
+      background: var(--color-page);
+      color: var(--color-title);
+      font-family: var(--font-sans);
+    }
+
+    body {
+      margin: 0;
+      min-width: 20rem;
+      min-height: 100vh;
+      background: var(--color-page);
+      color: var(--color-title);
+      padding-bottom: 3rem;
+    }
+
+    .page-column {
+      max-width: var(--max-width-page);
+      margin: 0 auto;
+      background: var(--color-white);
+      border-inline: 1px solid var(--color-stroke);
+    }
+
+    @media (max-width: 640px) {
+      .page-column {
+        border-inline: 0;
+      }
+    }
+
+    /* Header matching GamePage editorial bar */
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 1rem;
+      border-block-end: 1px solid var(--color-stroke);
+    }
+
+    .page-title-wrap {
+      min-width: 0;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.25;
+      color: var(--color-title);
+    }
+
+    .page-subtitle {
+      margin: 0.375rem 0 0;
+      color: var(--color-secondary);
+      font-size: 0.8125rem;
+      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .theme-toggle {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3125rem;
+      border: 1px solid var(--color-stroke);
+      background: transparent;
+      color: var(--color-secondary);
+      font: inherit;
+      font-size: 0.75rem;
+      line-height: 1.2;
+      padding: 0.3125rem 0.5625rem;
+      cursor: pointer;
+    }
+
+    .theme-toggle:hover {
+      color: var(--color-title);
+      background: color-mix(in oklch, var(--color-title) 5%, transparent);
+    }
+
+    .theme-toggle:focus-visible {
+      outline: 2px solid var(--color-title);
+      outline-offset: 2px;
+    }
+
+    .feature-hatch-strip {
+      height: 0.5rem;
+      border-block-end: 1px solid var(--color-stroke);
+      background-image: repeating-linear-gradient(
+        -45deg,
+        var(--color-stroke) 0 1px,
+        transparent 1px 5px
+      );
+    }
+
+    /* StageScore Component Styles (faithful to StageScore.svelte) */
+    .stage-score {
+      position: relative;
+      border-block-end: 1px solid var(--color-stroke);
+      padding-block: 1rem;
+      padding-inline: 1rem;
+    }
+
+    .stage-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 0.875rem;
+      margin-block-end: 0.75rem;
+    }
+
+    .stage-heading {
+      margin: 0;
+      color: var(--color-title);
+      font-size: 1rem;
+      font-weight: 500;
+      line-height: 1.25;
+    }
+
+    .stage-outlet,
+    .stage-action,
+    .stage-popover-close {
+      border: 0;
+      background: transparent;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .stage-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--color-caption);
+      font-size: 0.75rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stage-action {
+      padding-block: 0.125rem;
+      padding-inline: 0.25rem;
+      color: var(--color-secondary);
+      font-size: 0.75rem;
+    }
+
+    .stage-action:disabled {
+      opacity: 0.38;
+      cursor: default;
+    }
+
+    .stage-action[aria-pressed='true'] {
+      color: var(--color-title);
+    }
+
+    .stage-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: 1rem;
+      align-items: start;
+    }
+
+    .stage-side {
+      min-inline-size: 0;
+    }
+
+    .stage-outlets {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-content: start;
+      column-gap: 0.625rem;
+      row-gap: 0.375rem;
+      margin: 0;
+      padding: 0.125rem 0;
+      list-style: none;
+    }
+
+    @media (max-width: 560px) {
+      .stage-body {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1rem;
+      }
+    }
+
+    .stage-outlet {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      inline-size: 100%;
+      min-inline-size: 0;
+      padding-block: 0.25rem;
+      padding-inline: 0.25rem;
+      margin-inline-start: -0.25rem;
+      color: var(--color-title);
+      text-align: start;
+    }
+
+    .stage-outlet.is-empty {
+      color: var(--color-caption);
+    }
+
+    .stage-outlet.is-inspected {
+      color: var(--color-secondary);
+    }
+
+    .stage-square {
+      flex: none;
+      inline-size: 0.5rem;
+      block-size: 0.5rem;
+      border-radius: 1px;
+      background: color-mix(in oklch, var(--color-caption) 42%, transparent);
+    }
+
+    .stage-outlet[aria-pressed='true']:not(.is-empty) .stage-square {
+      background: var(--color-theme);
+    }
+
+    .stage-outlet.is-empty .stage-square {
+      background: transparent;
+      box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--color-caption) 55%, transparent);
+    }
+
+    .stage-outlet.is-inspected .stage-square {
+      box-shadow: inset 0 0 0 1px var(--color-secondary);
+    }
+
+    .stage-outlet-name {
+      min-inline-size: 0;
+      overflow: clip;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 0.875rem;
+      line-height: 1.3;
+    }
+
+    /* Chart */
+    .stage-chart {
+      min-inline-size: 0;
+    }
+
+    @media (min-width: 561px) {
+      .stage-chart {
+        position: sticky;
+        top: 1rem;
+      }
+    }
+
+    .stage-chart svg {
+      display: block;
+      inline-size: 100%;
+      block-size: auto;
+      user-select: none;
+    }
+
+    .stage-axis-note {
+      margin: 0.625rem 0 0;
+      color: var(--color-caption);
+      font-size: 0.75rem;
+      line-height: 1.5;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stage-axis-line {
+      stroke: color-mix(in oklch, var(--color-caption) 36%, var(--color-stroke));
+      stroke-width: 1;
+    }
+
+    .stage-tick-major {
+      stroke: color-mix(in oklch, var(--color-caption) 42%, var(--color-stroke));
+      stroke-width: 1;
+    }
+
+    .stage-tick-minor {
+      stroke: color-mix(in oklch, var(--color-caption) 24%, var(--color-stroke));
+      stroke-width: 1;
+    }
+
+    .stage-axis-label {
+      fill: var(--color-secondary);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stage-guide {
+      stroke: color-mix(in oklch, var(--stage-active) 48%, transparent);
+      stroke-width: 1;
+      stroke-dasharray: 2 2;
+      pointer-events: none;
+    }
+
+    .stage-coord {
+      pointer-events: none;
+    }
+
+    .stage-coord-pill {
+      fill: var(--stage-active);
+    }
+
+    .stage-coord-text {
+      fill: #ffffff;
+      font-size: 10px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stage-baseline {
+      stroke: color-mix(in oklch, var(--color-secondary) 38%, transparent);
+      stroke-width: 1;
+      stroke-dasharray: 3 3;
+    }
+
+    .stage-baseline-label {
+      fill: var(--color-caption);
+      font-size: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stage-band {
+      fill: color-mix(in oklch, var(--color-theme) 11%, transparent);
+      stroke: none;
+    }
+
+    .stage-ecg,
+    .stage-mean-sheen-wrap {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 240ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    .stage-mask-static {
+      opacity: 0.45;
+    }
+
+    .stage-mask-bar {
+      opacity: 0;
+    }
+
+    .stage-ecg-line {
+      fill: none;
+      stroke: color-mix(in oklch, var(--color-theme) 42%, var(--color-secondary));
+      stroke-width: 1;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0.34;
+    }
+
+    .stage-mean-sheen {
+      fill: none;
+      stroke: color-mix(in oklch, var(--color-theme) 68%, #ffffff);
+      stroke-width: 2.3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0.46;
+    }
+
+    .stage-peer,
+    .stage-mean {
+      fill: none;
+      stroke-linejoin: round;
+      stroke-linecap: round;
+    }
+
+    .stage-peer {
+      stroke: color-mix(in oklch, var(--color-secondary) 28%, transparent);
+      stroke-width: 1.25;
+    }
+
+    .stage-peer-square {
+      fill: color-mix(in oklch, var(--color-secondary) 32%, transparent);
+    }
+
+    .stage-mean {
+      stroke: var(--color-theme);
+      stroke-width: 1.5;
+    }
+
+    .stage-mean-square {
+      fill: var(--color-theme);
+    }
+
+    .stage-mean-square.is-low-sample {
+      fill: var(--color-page);
+      stroke: var(--color-theme);
+      stroke-width: 1.4;
+    }
+
+    .stage-mean-square.is-active {
+      fill: var(--stage-active);
+    }
+
+    .stage-mean-square.is-low-sample.is-active {
+      fill: var(--color-page);
+      stroke: var(--stage-active);
+    }
+
+    .stage-hit {
+      fill: transparent;
+      cursor: pointer;
+    }
+
+    /* In-flow detail panel (pushes footer down rather than overlapping it) */
+    .stage-popover {
+      padding-block: 0.75rem;
+      padding-inline: 1rem;
+      border-block-end: 1px solid var(--color-stroke);
+      background: var(--color-white);
+      color: var(--color-secondary);
+      font-size: 0.75rem;
+      line-height: 1.55;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stage-popover[hidden] {
+      display: none;
+    }
+
+    .stage-popover-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.375rem 0.75rem;
+    }
+
+    .stage-popover-meta {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-inline-start: auto;
+    }
+
+    .stage-popover-hint {
+      color: var(--stage-hint);
+      font-size: 0.75rem;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .stage-popover-close {
+      flex: none;
+      padding-block: 0;
+      padding-inline: 0.25rem;
+      color: var(--color-caption);
+      font-size: 1rem;
+      line-height: 1.1;
+    }
+
+    .stage-summary {
+      flex: 1 1 18rem;
+      min-inline-size: 0;
+      margin: 0;
+    }
+
+    .stage-summary strong {
+      color: var(--color-title);
+      font-weight: 500;
+    }
+
+    .stage-evidence {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      margin: 0.375rem 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .stage-evidence li {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.375rem;
+    }
+
+    .stage-ev-score {
+      color: var(--color-theme);
+      font-weight: 500;
+    }
+
+    .stage-ext {
+      color: var(--color-title);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    /* Footer & Milestone Legend */
+    .page-footer {
+      padding: 0.875rem 1rem 1rem;
+      color: var(--color-caption);
+      font-size: 0.75rem;
+      line-height: 1.6;
+      border-block-end: 1px solid var(--color-stroke);
+    }
+
+    .milestone-list {
+      margin: 0 0 0.75rem;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 0.25rem;
+    }
+
+    .milestone-list li {
+      display: flex;
+      gap: 0.5rem;
+      color: var(--color-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .milestone-pct {
+      flex: none;
+      min-width: 2.5rem;
+      color: var(--color-title);
+      font-weight: 500;
+    }
+
+    .footer-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.375rem 1rem;
+      padding-top: 0.625rem;
+      border-top: 1px solid var(--color-stroke);
+    }
+
+    .footer-meta a {
+      color: var(--color-secondary);
+      text-decoration: none;
+    }
+
+    .footer-meta a:hover {
+      color: var(--color-title);
+      text-decoration: underline;
+    }
+
+    /* Focus & interactive states */
+    .stage-outlet:focus-visible,
+    .stage-action:focus-visible,
+    .stage-popover-close:focus-visible,
+    .stage-ext:focus-visible {
+      outline: 2px solid var(--color-title);
+      outline-offset: 2px;
+    }
+
+    .stage-hit:focus-visible {
+      outline: 1.5px solid var(--stage-active);
+      outline-offset: 0;
+    }
+
+    .stage-outlet:active,
+    .stage-action:active:not(:disabled),
+    .stage-popover-close:active {
+      transform: scale(0.98);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .stage-outlet:hover,
+      .stage-action:hover:not(:disabled),
+      .stage-popover-close:hover {
+        background: color-mix(in oklch, var(--color-title) 5%, transparent);
+      }
+
+      .stage-ext:hover {
+        text-decoration: underline;
+      }
+
+      .stage-chart:hover .stage-ecg {
+        opacity: 1;
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .stage-outlet,
+      .stage-action,
+      .stage-popover-close {
+        transition: transform 160ms ease-out;
+      }
+
+      .stage-mask-static {
+        opacity: 0;
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .stage-chart:hover .stage-mean-sheen-wrap {
+          opacity: 1;
+        }
+
+        .stage-chart:hover .stage-mask-bar {
+          animation: stage-mask-sweep var(--wave-dur, 4.1s) cubic-bezier(0.6, 0, 0.4, 1) var(--wave-delay, 0s) infinite;
+        }
+
+        .stage-chart:hover .stage-mask-bar-mean {
+          animation: stage-mask-sweep 4.1s cubic-bezier(0.6, 0, 0.4, 1) 0.45s infinite;
+        }
+      }
+    }
+
+    @keyframes stage-mask-sweep {
+      0% { transform: translateX(0); opacity: 0; }
+      14% { opacity: 1; }
+      82% { opacity: 1; }
+      100% { transform: translateX(348px); opacity: 0; }
+    }
+  </style>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('gjs-theme');
+        var dark = saved === 'dark' || (!saved && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.classList.toggle('dark', dark);
+        document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <main class="page-column">
+    <header class="page-header">
+      <div class="page-title-wrap">
+        <h1 id="page-title" class="page-title"></h1>
+        <p id="page-subtitle" class="page-subtitle"></p>
+      </div>
+      <button id="theme-toggle" type="button" class="theme-toggle" aria-label="Toggle color theme"></button>
+    </header>
+    <div class="feature-hatch-strip" aria-hidden="true"></div>
+
+    <section class="stage-score" aria-labelledby="stage-score-heading">
+      <div class="stage-head">
+        <h2 id="stage-score-heading" class="stage-heading"></h2>
+        <div class="stage-controls">
+          <span id="stage-count" class="stage-count"></span>
+          <button id="btn-select-all" type="button" class="stage-action"></button>
+          <button id="btn-clear" type="button" class="stage-action"></button>
+          <button id="btn-peers" type="button" class="stage-action" hidden></button>
+        </div>
+      </div>
+
+      <div class="stage-body">
+        <div class="stage-side">
+          <ul id="stage-outlets" class="stage-outlets"></ul>
+        </div>
+        <div id="stage-chart" class="stage-chart"></div>
+      </div>
+
+      <p id="stage-axis-note" class="stage-axis-note"></p>
+    </section>
+
+    <div id="stage-popover" class="stage-popover" aria-live="polite" hidden></div>
+
+    <footer class="page-footer">
+      <ul id="milestone-list" class="milestone-list"></ul>
+      <div id="footer-meta" class="footer-meta"></div>
+    </footer>
+  </main>
+
+  <script id="stage-score-data" type="application/json">
+__STAGE_SCORE_JSON__
+  </script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const rawNode = document.getElementById('stage-score-data');
+      const DATA = JSON.parse(rawNode.textContent);
+      const LANG = DATA.lang === 'en' ? 'en' : 'zh';
+      document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-CN';
+
+      const JOURNEY_LABELS = LANG === 'en' ? {
+        T1: 'T1 Standard Campaign',
+        T2: 'T2 Campaign + Endgame',
+        T3: 'T3 Run-Based / Roguelike',
+        T4a: 'T4a Sequential Multi-Ending',
+        T4b: 'T4b Parallel Multi-Route',
+        T5: 'T5 Match / Strategy Sandbox',
+        T6a: 'T6a Free-Order Open World',
+        T6b: 'T6b Stage Anthology',
+        T7: 'T7 Live-Service / Endless'
+      } : {
+        T1: 'T1 标准单程型',
+        T2: 'T2 主线 + 终局刷宝型',
+        T3: 'T3 循环递进 / Roguelike',
+        T4a: 'T4a 强串联多周目',
+        T4b: 'T4b 平行分支多周目',
+        T5: 'T5 单局循环 / 策略建造',
+        T6a: 'T6a 强非线性开放世界',
+        T6b: 'T6b 独立关卡 / 派对合集',
+        T7: 'T7 持续运营 / 多人 / 纯沙盒'
+      };
+
+      const I18N = LANG === 'en' ? {
+        heading: 'Game Journey Score',
+        selected: (a, b) => `Selected ${a}/${b}`,
+        selectAll: 'All',
+        clear: 'Clear',
+        showPeers: 'Show individual lines',
+        hidePeers: 'Hide individual lines',
+        emptyTitle: (n) => `${n} (no stage-specific notes)`,
+        emptyGapPrefix: 'No stage-specific breakdown',
+        reviewLink: 'Review ↗',
+        overallLabel: (n) => `Overall ${n}`,
+        pinHint: 'Click point to pin panel',
+        closeAria: 'Close details',
+        medianDetail: (p, interp, low) => {
+          const parts = [`Median ${formatScore(p.score)} (Mean ${formatScore(p.mean)}, IQR ${formatScore(p.q1)}–${formatScore(p.q3)}, ${p.count} outlets`];
+          if (interp > 0) parts.push(`, ${interp} interpolated`);
+          if (low) parts.push(', low sample');
+          parts.push(')');
+          return parts.join('');
+        },
+        themeDark: 'Dark',
+        themeLight: 'Light',
+        sourceLabel: 'Data source',
+        outletsSummary: (total, scored) => `${total} critic reviews (${scored} with stage curves)`,
+        baselineSummary: (mean, stage) => `Overall avg ${Math.round(mean)}/100 (${stage >= 0 ? '+' : ''}${formatScore(stage)} on axis)`,
+        axisPrefix: (scope) => `X-Axis (${scope}): `,
+        defaultAxis: (scope) => `X-Axis (${scope}): 0% Opening → 100% Ending`,
+        logHoursAxis: (scope) => `X-Axis (${scope}): 10% First hours · 35% 10–20h · 70% 40–60h · 100% 100h+`,
+        openingTag: '0% Opening',
+        endingTag: '100% Ending',
+        chartAria: 'Critic game journey score line chart',
+        outletsAria: 'Critic outlets',
+        hoverTip: 'Hover any square vertex to inspect critic commentary; click to pin.'
+      } : {
+        heading: '游戏旅程评分',
+        selected: (a, b) => `已选 ${a}/${b} 家`,
+        selectAll: '全选',
+        clear: '清空',
+        showPeers: '显示单家线',
+        hidePeers: '隐藏单家线',
+        emptyTitle: (n) => `${n}（未提及具体阶段）`,
+        emptyGapPrefix: '未提及具体阶段',
+        reviewLink: '原文 ↗',
+        overallLabel: (n) => `总评 ${n}`,
+        pinHint: '点击坐标点可常驻此区域',
+        closeAria: '关闭说明',
+        medianDetail: (p, interp, low) => {
+          const parts = [`中位数 ${formatScore(p.score)}（均值 ${formatScore(p.mean)}，主流区间 ${formatScore(p.q1)}–${formatScore(p.q3)}，${p.count} 家覆盖`];
+          if (interp > 0) parts.push(`，含 ${interp} 家轨迹插值`);
+          if (low) parts.push('，样本较少');
+          parts.push('）');
+          return parts.join('');
+        },
+        themeDark: '深色',
+        themeLight: '浅色',
+        sourceLabel: '评测来源',
+        outletsSummary: (total, scored) => `收录 ${total} 家媒体评测（${scored} 家含阶段曲线）`,
+        baselineSummary: (mean, stage) => `媒体总评均分 ${Math.round(mean)}/100（折合轴线 ${stage >= 0 ? '+' : ''}${formatScore(stage)}）`,
+        axisPrefix: (scope) => `横轴（${scope}）：`,
+        defaultAxis: (scope) => `横轴（${scope}）：0% 开场 → 100% 通关结局`,
+        logHoursAxis: (scope) => `横轴（${scope}）：10% 前几小时 · 35% 10–20 小时 · 70% 40–60 小时 · 100% 100+ 小时`,
+        openingTag: '0% 开场',
+        endingTag: '100% 结局',
+        chartAria: '媒体游戏旅程评分折线图',
+        outletsAria: '评测媒体',
+        hoverTip: '鼠标悬停坐标点查看媒体解说，点击可常驻并跳转原文。'
+      };
+
+      /* ---- Curve Math (median + R-7 quantile IQR, no extrapolation) ---- */
+
+      function clampProgress(p) {
+        return Number.isFinite(p) ? Math.max(0, Math.min(100, Math.round(p))) : 0;
+      }
+
+      function formatScore(score) {
+        const rounded = Math.round(score * 10) / 10;
+        if (Object.is(rounded, -0)) return '0';
+        return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
+      }
+
+      function quantile(sorted, p) {
+        if (sorted.length === 0) return 0;
+        if (sorted.length === 1) return sorted[0];
+        const cp = Math.max(0, Math.min(1, p));
+        const pos = (sorted.length - 1) * cp;
+        const lo = Math.floor(pos);
+        const hi = Math.ceil(pos);
+        if (lo === hi) return sorted[lo];
+        return sorted[lo] + (pos - lo) * (sorted[hi] - sorted[lo]);
+      }
+
+      function normalizeCurve(points) {
+        if (!points || points.length === 0) return [];
+        const sorted = points
+          .map((pt) => ({
+            progress: clampProgress(pt.progress),
+            score: Math.max(-10, Math.min(10, pt.score)),
+            note: pt.note
+          }))
+          .sort((a, b) => a.progress - b.progress);
+        const merged = [];
+        for (const pt of sorted) {
+          const prev = merged[merged.length - 1];
+          if (prev && prev.progress === pt.progress) {
+            prev.score = (prev.score + pt.score) / 2;
+            if (pt.note && !prev.note) prev.note = pt.note;
+            continue;
+          }
+          merged.push({ ...pt });
+        }
+        return merged;
+      }
+
+      function interpolateScore(points, progress) {
+        if (points.length === 0) return null;
+        const first = points[0];
+        const last = points[points.length - 1];
+        if (progress < first.progress || progress > last.progress) return null;
+        if (points.length === 1) return progress === first.progress ? first.score : null;
+        for (let i = 0; i < points.length; i += 1) {
+          const cur = points[i];
+          if (cur.progress === progress) return cur.score;
+          const next = points[i + 1];
+          if (next && cur.progress < progress && progress < next.progress) {
+            return cur.score + ((progress - cur.progress) / (next.progress - cur.progress)) * (next.score - cur.score);
+          }
+        }
+        return null;
+      }
+
+      function plottedCurve(points) {
+        return normalizeCurve(points).map((pt) => ({
+          progress: pt.progress,
+          score: pt.score,
+          mean: pt.score,
+          q1: pt.score,
+          q3: pt.score,
+          count: 1
+        }));
+      }
+
+      function averageCurve(series) {
+        const normalized = series.map((s) => normalizeCurve(s.points)).filter((pts) => pts.length > 0);
+        if (normalized.length === 0) return [];
+        const progresses = [...new Set(normalized.flatMap((pts) => pts.map((p) => p.progress)))].sort((a, b) => a - b);
+        const result = [];
+        for (const progress of progresses) {
+          const scores = [];
+          for (const pts of normalized) {
+            const v = interpolateScore(pts, progress);
+            if (v !== null) scores.push(v);
+          }
+          if (scores.length === 0) continue;
+          scores.sort((a, b) => a - b);
+          const avg = scores.reduce((s, v) => s + v, 0) / scores.length;
+          result.push({
+            progress,
+            score: quantile(scores, 0.5),
+            mean: avg,
+            q1: quantile(scores, 0.25),
+            q3: quantile(scores, 0.75),
+            count: scores.length
+          });
+        }
+        return result;
+      }
+
+      function averageOverallBaseline(series) {
+        const scores = series
+          .map((item) => item.overallScore)
+          .filter((v) => typeof v === 'number' && Number.isFinite(v))
+          .map((v) => Math.max(0, Math.min(100, v)));
+        if (scores.length === 0) return null;
+        const overallScore = scores.reduce((s, v) => s + v, 0) / scores.length;
+        return { overallScore, stageScore: (overallScore - 50) / 5, count: scores.length };
+      }
+
+      function shortenMilestoneLabel(label) {
+        const trimmed = (label || '').trim();
+        if (!trimmed) return '';
+        const beforeColon = trimmed.split(/[：:]/, 1)[0].trim() || trimmed;
+        const withoutParens = beforeColon.replace(/[（(][^）)]*[）)]\s*$/, '').trim();
+        return withoutParens.length >= 2 ? withoutParens : beforeColon;
+      }
+
+      function axisScopeLabel(journeyType, scheme) {
+        if (scheme === 'log-hours') return LANG === 'en' ? 'Playtime' : '游玩时长';
+        const map = LANG === 'en' ? {
+          T1: 'Main Campaign', T2: 'Campaign + Endgame', T3: 'Run Progression',
+          T4a: 'Multi-Playthrough', T4b: 'Multi-Playthrough', T5: 'Match Pacing',
+          T6a: 'Experience Phase', T6b: 'Play Stage', T7: 'Experience Cycle'
+        } : {
+          T1: '主线流程', T2: '主线 + 终局', T3: '跨局推进',
+          T4a: '多周目流程', T4b: '多周目流程', T5: '单局节奏',
+          T6a: '体验阶段', T6b: '游玩阶段', T7: '体验周期'
+        };
+        return map[journeyType] || (LANG === 'en' ? 'Journey Progress' : '游玩进度');
+      }
+
+      function formatAxisAnnotation(journeyType, scheme, milestones) {
+        const scope = axisScopeLabel(journeyType, scheme);
+        if (milestones && milestones.length > 0) {
+          const items = milestones
+            .map((m) => {
+              const s = shortenMilestoneLabel(m.label);
+              return s ? `${m.progress}% ${s}` : `${m.progress}%`;
+            })
+            .join(' · ');
+          return `${I18N.axisPrefix(scope)}${items}`;
+        }
+        return scheme === 'log-hours' ? I18N.logHoursAxis(scope) : I18N.defaultAxis(scope);
+      }
+
+      function progressTag(progress, milestones, scheme) {
+        const matched = (milestones || []).find((m) => m.progress === progress);
+        if (matched) {
+          const s = shortenMilestoneLabel(matched.label);
+          if (s) return `${progress}% ${s}`;
+        }
+        if (scheme === 'log-hours') return `${progress}%`;
+        if (progress === 0) return I18N.openingTag;
+        if (progress === 100) return I18N.endingTag;
+        return `${progress}%`;
+      }
+
+      function entriesAtProgress(series, progress) {
+        const explicit = [];
+        let interpolatedCount = 0;
+        for (const outlet of series) {
+          const normalized = normalizeCurve(outlet.points);
+          const exact = normalized.find((pt) => pt.progress === progress);
+          if (exact) explicit.push({ outlet, point: exact });
+          else if (interpolateScore(normalized, progress) !== null) interpolatedCount += 1;
+        }
+        return { explicit, interpolatedCount };
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      /* ---- Chart Constants ---- */
+
+      const WIDTH = 320;
+      const HEIGHT = 236;
+      const PAD_L = 34;
+      const PAD_R = 50;
+      const PAD_T = 18;
+      const PAD_B = 18;
+      const PLOT_W = WIDTH - PAD_L - PAD_R;
+      const PLOT_H = HEIGHT - PAD_T - PAD_B;
+      const Y_MIN = -11.4;
+      const Y_MAX = 11.4;
+      const Y_LABELS = [10, 5, 0, -5, -10];
+      const Y_TICKS = Array.from({ length: 21 }, (_, i) => 10 - i);
+      const X_TICKS = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
+      const ECG_WAVES = [
+        { id: 0, dur: 3.6, delay: 0 }, { id: 1, dur: 4.3, delay: 0.32 },
+        { id: 2, dur: 3.8, delay: 0.65 }, { id: 3, dur: 4.6, delay: 0.98 },
+        { id: 4, dur: 4.0, delay: 1.32 }, { id: 5, dur: 4.5, delay: 1.65 },
+        { id: 6, dur: 3.7, delay: 1.98 }, { id: 7, dur: 4.8, delay: 2.31 },
+        { id: 8, dur: 4.1, delay: 2.64 }, { id: 9, dur: 4.4, delay: 2.97 }
+      ];
+
+      function xOf(progress) {
+        return PAD_L + (Math.max(0, Math.min(100, progress)) / 100) * PLOT_W;
+      }
+
+      function yOf(score) {
+        const clamped = Math.max(Y_MIN, Math.min(Y_MAX, score));
+        return PAD_T + ((Y_MAX - clamped) / (Y_MAX - Y_MIN)) * PLOT_H;
+      }
+
+      function linePath(points) {
+        if (points.length < 2) return '';
+        return points.map((p, i) => `${i === 0 ? 'M' : 'L'}${xOf(p.progress).toFixed(1)} ${yOf(p.score).toFixed(1)}`).join(' ');
+      }
+
+      function bandPath(points) {
+        if (points.length < 2) return '';
+        const upper = points.map((p, i) => `${i === 0 ? 'M' : 'L'}${xOf(p.progress).toFixed(1)} ${yOf(p.q3).toFixed(1)}`).join(' ');
+        const lower = [...points].reverse().map((p) => `L${xOf(p.progress).toFixed(1)} ${yOf(p.q1).toFixed(1)}`).join(' ');
+        return `${upper} ${lower} Z`;
+      }
+
+      /* ---- Reactive State ---- */
+
+      const outlets = Array.isArray(DATA.outlets) ? DATA.outlets : [];
+      const milestones = Array.isArray(DATA.milestones) ? DATA.milestones : [];
+      const journeyType = DATA.journey_type || 'T1';
+      const scheme = DATA.scheme || 'default';
+      const scoredOutlets = outlets.filter((o) => Array.isArray(o.points) && o.points.length > 0);
+
+      const state = {
+        selectedIds: scoredOutlets.map((o) => o.id),
+        hoveredProgress: null,
+        pinnedProgress: null,
+        inspectedOutletId: null,
+        showPeerLines: false
+      };
+
+      /* ---- Static Header / Footer Init ---- */
+
+      const titleEl = document.getElementById('page-title');
+      const subtitleEl = document.getElementById('page-subtitle');
+      const headingEl = document.getElementById('stage-score-heading');
+      const countEl = document.getElementById('stage-count');
+      const btnAll = document.getElementById('btn-select-all');
+      const btnClear = document.getElementById('btn-clear');
+      const btnPeers = document.getElementById('btn-peers');
+      const outletsEl = document.getElementById('stage-outlets');
+      const chartEl = document.getElementById('stage-chart');
+      const axisNoteEl = document.getElementById('stage-axis-note');
+      const popoverEl = document.getElementById('stage-popover');
+      const milestoneListEl = document.getElementById('milestone-list');
+      const footerMetaEl = document.getElementById('footer-meta');
+      const themeBtn = document.getElementById('theme-toggle');
+
+      titleEl.textContent = DATA.game_title || 'Game Journey Score';
+      const fullBaseline = averageOverallBaseline(outlets);
+      if (DATA.subtitle) {
+        subtitleEl.textContent = DATA.subtitle;
+      } else {
+        const subtitleParts = [
+          JOURNEY_LABELS[journeyType] || journeyType,
+          I18N.outletsSummary(outlets.length, scoredOutlets.length),
+          ...(fullBaseline ? [I18N.baselineSummary(fullBaseline.overallScore, fullBaseline.stageScore)] : [])
+        ];
+        subtitleEl.textContent = subtitleParts.join(' · ');
+      }
+
+      headingEl.textContent = I18N.heading;
+      btnAll.textContent = I18N.selectAll;
+      btnClear.textContent = I18N.clear;
+      outletsEl.setAttribute('aria-label', I18N.outletsAria);
+      axisNoteEl.textContent = formatAxisAnnotation(journeyType, scheme, milestones);
+
+      if (milestones.length > 0) {
+        milestoneListEl.innerHTML = milestones
+          .map((m) => `<li><span class="milestone-pct">${m.progress}%</span><span>${escapeHtml(m.label)}</span></li>`)
+          .join('');
+      } else {
+        milestoneListEl.hidden = true;
+      }
+
+      const sourceCredit = DATA.source_credit || 'OpenCritic';
+      const sourceLink = /opencritic/i.test(sourceCredit)
+        ? `<a href="https://opencritic.com" target="_blank" rel="noreferrer">${escapeHtml(sourceCredit)}</a>`
+        : escapeHtml(sourceCredit);
+      footerMetaEl.innerHTML = `<span>${escapeHtml(I18N.hoverTip)}</span><span>${escapeHtml(I18N.sourceLabel)}：${sourceLink}</span>`;
+
+      function syncThemeButton() {
+        const isDark = document.documentElement.classList.contains('dark');
+        themeBtn.textContent = isDark ? I18N.themeLight : I18N.themeDark;
+      }
+      syncThemeButton();
+      themeBtn.addEventListener('click', () => {
+        const nextDark = !document.documentElement.classList.contains('dark');
+        document.documentElement.classList.toggle('dark', nextDark);
+        document.documentElement.style.colorScheme = nextDark ? 'dark' : 'light';
+        try { localStorage.setItem('gjs-theme', nextDark ? 'dark' : 'light'); } catch (e) {}
+        syncThemeButton();
+      });
+
+      /* ---- Render Functions ---- */
+
+      function getDerived() {
+        const drawn = outlets.filter((o) => state.selectedIds.includes(o.id) && o.points.length > 0);
+        const mean = averageCurve(drawn);
+        const useBand = drawn.length >= 6;
+        const showPeers = drawn.length > 1 && (!useBand || state.showPeerLines);
+        const multiPointDrawn = drawn
+          .map((o) => ({ id: o.id, points: plottedCurve(o.points) }))
+          .filter((item) => item.points.length >= 2);
+        const baselineSource = drawn.length > 0 && drawn.length < scoredOutlets.length ? drawn : outlets;
+        const overallBaseline = averageOverallBaseline(baselineSource);
+        const activeProgress = state.hoveredProgress ?? state.pinnedProgress;
+        const activeMeanPoint = activeProgress === null ? null : (mean.find((p) => p.progress === activeProgress) || null);
+        const inspectedOutlet = state.inspectedOutletId ? (outlets.find((o) => o.id === state.inspectedOutletId) || null) : null;
+        return { drawn, mean, useBand, showPeers, multiPointDrawn, overallBaseline, activeProgress, activeMeanPoint, inspectedOutlet };
+      }
+
+      function renderControls(d) {
+        countEl.textContent = I18N.selected(d.drawn.length, scoredOutlets.length);
+        btnAll.disabled = d.drawn.length === scoredOutlets.length;
+        btnClear.disabled = d.drawn.length === 0;
+        btnPeers.hidden = !d.useBand;
+        btnPeers.setAttribute('aria-pressed', String(state.showPeerLines));
+        btnPeers.textContent = state.showPeerLines ? I18N.hidePeers : I18N.showPeers;
+      }
+
+      function renderOutlets() {
+        outletsEl.innerHTML = outlets.map((o) => {
+          const hasPoints = o.points.length > 0;
+          const isSelected = hasPoints && state.selectedIds.includes(o.id);
+          const isInspected = !hasPoints && state.inspectedOutletId === o.id;
+          const classes = ['stage-outlet', !hasPoints ? 'is-empty' : '', isInspected ? 'is-inspected' : ''].filter(Boolean).join(' ');
+          const title = hasPoints ? o.name : I18N.emptyTitle(o.name);
+          return `<li><button type="button" class="${classes}" data-outlet-id="${escapeHtml(o.id)}" aria-pressed="${hasPoints ? isSelected : isInspected}" title="${escapeHtml(title)}"><span class="stage-square" aria-hidden="true"></span><span class="stage-outlet-name">${escapeHtml(o.name)}</span></button></li>`;
+        }).join('');
+      }
+
+      function renderSvg(d) {
+        const parts = [];
+        parts.push(`<svg viewBox="0 0 ${WIDTH} ${HEIGHT}" role="group" aria-label="${escapeHtml(I18N.chartAria)}">`);
+
+        // Defs (ECG hover sheen masks)
+        parts.push('<defs>');
+        parts.push('<linearGradient id="gjs-fade-window" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="white" stop-opacity="0"/><stop offset="32%" stop-color="white" stop-opacity="0.72"/><stop offset="50%" stop-color="white" stop-opacity="1"/><stop offset="68%" stop-color="white" stop-opacity="0.72"/><stop offset="100%" stop-color="white" stop-opacity="0"/></linearGradient>');
+        if (d.multiPointDrawn.length >= 2) {
+          for (const wave of ECG_WAVES) {
+            parts.push(`<mask id="gjs-wave-${wave.id}" maskUnits="userSpaceOnUse" x="${PAD_L}" y="${PAD_T}" width="${PLOT_W}" height="${PLOT_H}"><rect class="stage-mask-static" x="${PAD_L}" y="${PAD_T}" width="${PLOT_W}" height="${PLOT_H}" fill="white"/><rect class="stage-mask-bar" x="${PAD_L - 108}" y="${PAD_T - 4}" width="108" height="${PLOT_H + 8}" fill="url(#gjs-fade-window)" style="--wave-dur:${wave.dur}s;--wave-delay:${wave.delay}s"/></mask>`);
+          }
+          parts.push(`<mask id="gjs-mean-wave" maskUnits="userSpaceOnUse" x="${PAD_L}" y="${PAD_T}" width="${PLOT_W}" height="${PLOT_H}"><rect class="stage-mask-bar stage-mask-bar-mean" x="${PAD_L - 96}" y="${PAD_T - 4}" width="96" height="${PLOT_H + 8}" fill="url(#gjs-fade-window)"/></mask>`);
+        }
+        parts.push('</defs>');
+
+        // Y-axis + ticks + labels
+        parts.push(`<line class="stage-axis-line" x1="${xOf(0)}" y1="${yOf(Y_MAX)}" x2="${xOf(0)}" y2="${yOf(Y_MIN)}"/>`);
+        for (const t of Y_TICKS) {
+          const major = t % 5 === 0;
+          parts.push(`<line class="${major ? 'stage-tick-major' : 'stage-tick-minor'}" x1="${xOf(0)}" y1="${yOf(t)}" x2="${xOf(0) + (major ? 5.5 : 3)}" y2="${yOf(t)}"/>`);
+        }
+        for (const lbl of Y_LABELS) {
+          parts.push(`<text class="stage-axis-label" x="${xOf(0) - 8}" y="${yOf(lbl)}" text-anchor="end" dominant-baseline="middle">${lbl}</text>`);
+        }
+
+        // X-axis + ticks
+        parts.push(`<line class="stage-axis-line" x1="${xOf(0)}" y1="${yOf(0)}" x2="${xOf(100)}" y2="${yOf(0)}"/>`);
+        for (const t of X_TICKS) {
+          const major = t % 20 === 0;
+          const h = major ? 3.2 : 1.8;
+          parts.push(`<line class="${major ? 'stage-tick-major' : 'stage-tick-minor'}" x1="${xOf(t)}" y1="${yOf(0) - h}" x2="${xOf(t)}" y2="${yOf(0) + h}"/>`);
+        }
+        parts.push(`<text class="stage-axis-label" x="${xOf(100) + 8}" y="${yOf(0)}" text-anchor="start" dominant-baseline="middle">100%</text>`);
+
+        // Overall baseline
+        if (d.overallBaseline) {
+          const nearZero = Math.abs(d.overallBaseline.stageScore) < 1.6;
+          const by = yOf(d.overallBaseline.stageScore);
+          parts.push(`<line class="stage-baseline" x1="${xOf(0)}" y1="${by}" x2="${xOf(100)}" y2="${by}"/>`);
+          parts.push(`<text class="stage-baseline-label" x="${nearZero ? xOf(100) : xOf(100) + 8}" y="${nearZero ? by - 5 : by}" text-anchor="${nearZero ? 'end' : 'start'}" dominant-baseline="middle">${escapeHtml(I18N.overallLabel(Math.round(d.overallBaseline.overallScore)))}</text>`);
+        }
+
+        // IQR consensus band
+        if (d.useBand) {
+          const bp = bandPath(d.mean);
+          if (bp) parts.push(`<path class="stage-band" d="${bp}"/>`);
+        }
+
+        // Dynamic active crosshair guides & coordinate pills container (updated in-place without rebuilding SVG)
+        parts.push('<g id="gjs-active-overlay"></g>');
+
+        // Peer lines
+        if (d.showPeers) {
+          parts.push('<g class="stage-peers">');
+          for (const o of d.drawn) {
+            const pts = plottedCurve(o.points);
+            if (pts.length >= 2) parts.push(`<path class="stage-peer" d="${linePath(pts)}"/>`);
+            else if (pts.length === 1) parts.push(`<rect class="stage-peer-square" x="${xOf(pts[0].progress) - 1.75}" y="${yOf(pts[0].score) - 1.75}" width="3.5" height="3.5"/>`);
+          }
+          parts.push('</g>');
+        }
+
+        // ECG wave layer
+        if (d.multiPointDrawn.length >= 2) {
+          parts.push('<g class="stage-ecg" aria-hidden="true">');
+          for (const wave of ECG_WAVES) {
+            parts.push(`<g mask="url(#gjs-wave-${wave.id})">`);
+            d.multiPointDrawn.forEach((item, idx) => {
+              if (idx % ECG_WAVES.length === wave.id) parts.push(`<path class="stage-ecg-line" d="${linePath(item.points)}"/>`);
+            });
+            parts.push('</g>');
+          }
+          parts.push('</g>');
+        }
+
+        // Primary median line + sheen
+        if (d.mean.length >= 2) {
+          const mp = linePath(d.mean);
+          parts.push(`<path class="stage-mean" d="${mp}"/>`);
+          if (d.multiPointDrawn.length >= 2) {
+            parts.push(`<g class="stage-mean-sheen-wrap" mask="url(#gjs-mean-wave)" aria-hidden="true"><path class="stage-mean-sheen" d="${mp}"/></g>`);
+          }
+        }
+
+        // Square vertices (updated in-place on hover/pin)
+        for (const pt of d.mean) {
+          const lowSample = d.drawn.length >= 5 && pt.count <= 2;
+          const size = 4.8;
+          const cls = ['stage-mean-square', lowSample ? 'is-low-sample' : ''].filter(Boolean).join(' ');
+          parts.push(`<rect class="${cls}" data-vertex-progress="${pt.progress}" data-cx="${xOf(pt.progress)}" data-cy="${yOf(pt.score)}" x="${xOf(pt.progress) - size / 2}" y="${yOf(pt.score) - size / 2}" width="${size}" height="${size}"/>`);
+        }
+
+        // Interactive hit targets
+        for (const pt of d.mean) {
+          const label = `${progressTag(pt.progress, milestones, scheme)}, ${formatScore(pt.score)}`;
+          parts.push(`<circle class="stage-hit" data-progress="${pt.progress}" cx="${xOf(pt.progress)}" cy="${yOf(pt.score)}" r="11" tabindex="0" role="button" aria-pressed="${state.pinnedProgress === pt.progress}" aria-label="${escapeHtml(label)}"/>`);
+        }
+
+        parts.push('</svg>');
+        chartEl.innerHTML = parts.join('');
+        syncActiveSvgOverlay(d);
+      }
+
+      function syncActiveSvgOverlay(d) {
+        const overlay = chartEl.querySelector('#gjs-active-overlay');
+        if (overlay) {
+          if (d.activeMeanPoint) {
+            const ax = xOf(d.activeMeanPoint.progress);
+            const ay = yOf(d.activeMeanPoint.score);
+            const xPillW = d.activeMeanPoint.progress === 100 ? 32 : 28;
+            const xPillY = d.activeMeanPoint.score >= 0 ? yOf(0) + 12 : yOf(0) - 12;
+            overlay.innerHTML = `<line class="stage-guide" x1="${ax}" y1="${ay}" x2="${ax}" y2="${yOf(0)}"/><line class="stage-guide" x1="${xOf(0)}" y1="${ay}" x2="${ax}" y2="${ay}"/><g class="stage-coord" aria-hidden="true"><rect class="stage-coord-pill" x="${xOf(0) - 30}" y="${ay - 7.5}" width="26" height="15" rx="2"/><text class="stage-coord-text" x="${xOf(0) - 17}" y="${ay + 0.5}" text-anchor="middle" dominant-baseline="middle">${formatScore(d.activeMeanPoint.score)}</text><rect class="stage-coord-pill" x="${ax - xPillW / 2}" y="${xPillY - 7.5}" width="${xPillW}" height="15" rx="2"/><text class="stage-coord-text" x="${ax}" y="${xPillY + 0.5}" text-anchor="middle" dominant-baseline="middle">${d.activeMeanPoint.progress}%</text></g>`;
+          } else {
+            overlay.innerHTML = '';
+          }
+        }
+
+        chartEl.querySelectorAll('.stage-mean-square').forEach((el) => {
+          const p = Number(el.getAttribute('data-vertex-progress'));
+          const active = d.activeProgress === p;
+          const size = active ? 6.4 : 4.8;
+          const cx = Number(el.getAttribute('data-cx'));
+          const cy = Number(el.getAttribute('data-cy'));
+          el.classList.toggle('is-active', active);
+          el.setAttribute('x', String(cx - size / 2));
+          el.setAttribute('y', String(cy - size / 2));
+          el.setAttribute('width', String(size));
+          el.setAttribute('height', String(size));
+        });
+
+        chartEl.querySelectorAll('.stage-hit').forEach((el) => {
+          const p = Number(el.getAttribute('data-progress'));
+          el.setAttribute('aria-pressed', String(state.pinnedProgress === p));
+        });
+      }
+
+      function renderPopover(d) {
+        const isPinned = state.pinnedProgress !== null || d.inspectedOutlet !== null;
+        if (!d.inspectedOutlet && !d.activeMeanPoint) {
+          popoverEl.hidden = true;
+          popoverEl.classList.remove('is-pinned');
+          popoverEl.innerHTML = '';
+          return;
+        }
+        popoverEl.hidden = false;
+        popoverEl.classList.toggle('is-pinned', isPinned);
+
+        if (d.inspectedOutlet) {
+          const o = d.inspectedOutlet;
+          popoverEl.innerHTML = `<div class="stage-popover-head"><p class="stage-summary"><strong>${escapeHtml(o.name)}</strong>：${escapeHtml(I18N.emptyGapPrefix)} · ${escapeHtml(o.gap)} <a class="stage-ext" href="${escapeHtml(o.reviewUrl)}" target="_blank" rel="noreferrer">${escapeHtml(I18N.reviewLink)}</a></p><div class="stage-popover-meta"><button type="button" class="stage-popover-close" aria-label="${escapeHtml(I18N.closeAria)}">×</button></div></div>`;
+          return;
+        }
+
+        const pt = d.activeMeanPoint;
+        const detail = entriesAtProgress(d.drawn, pt.progress);
+        const lowSample = d.drawn.length >= 5 && pt.count <= 2;
+        const summaryLine = d.drawn.length === 1 && detail.explicit[0]
+          ? `· ${escapeHtml(detail.explicit[0].outlet.name)} ${formatScore(detail.explicit[0].point.score)}`
+          : `· ${escapeHtml(I18N.medianDetail(pt, detail.interpolatedCount, lowSample))}`;
+
+        const closeBtn = isPinned
+          ? `<button type="button" class="stage-popover-close" aria-label="${escapeHtml(I18N.closeAria)}">×</button>`
+          : '';
+        const evidenceHtml = detail.explicit.length > 0
+          ? `<ul class="stage-evidence">${detail.explicit.map((item) => `<li><a class="stage-ext" href="${escapeHtml(item.outlet.reviewUrl)}" target="_blank" rel="noreferrer">${escapeHtml(item.outlet.name)} ↗</a><span class="stage-ev-score">${formatScore(item.point.score)}</span>${item.point.note ? `<span>${escapeHtml(item.point.note)}</span>` : ''}</li>`).join('')}</ul>`
+          : '';
+
+        popoverEl.innerHTML = `<div class="stage-popover-head"><p class="stage-summary"><strong>${escapeHtml(progressTag(pt.progress, milestones, scheme))}</strong> ${summaryLine}</p><div class="stage-popover-meta"><span class="stage-popover-hint">${escapeHtml(I18N.pinHint)}</span>${closeBtn}</div></div>${evidenceHtml}`;
+      }
+
+      function renderAll() {
+        const d = getDerived();
+        renderControls(d);
+        renderOutlets();
+        renderSvg(d);
+        renderPopover(d);
+      }
+
+      function updateActiveVisualsOnly() {
+        const d = getDerived();
+        syncActiveSvgOverlay(d);
+        renderPopover(d);
+      }
+
+      /* ---- Event Listeners ---- */
+
+      btnAll.addEventListener('click', () => {
+        state.inspectedOutletId = null;
+        state.pinnedProgress = null;
+        state.selectedIds = scoredOutlets.map((o) => o.id);
+        renderAll();
+      });
+
+      btnClear.addEventListener('click', () => {
+        state.inspectedOutletId = null;
+        state.pinnedProgress = null;
+        state.selectedIds = [];
+        renderAll();
+      });
+
+      btnPeers.addEventListener('click', () => {
+        state.showPeerLines = !state.showPeerLines;
+        renderAll();
+      });
+
+      outletsEl.addEventListener('click', (event) => {
+        const btn = event.target.closest('button[data-outlet-id]');
+        if (!btn) return;
+        const id = btn.getAttribute('data-outlet-id');
+        const outlet = outlets.find((o) => o.id === id);
+        if (!outlet) return;
+        state.hoveredProgress = null;
+        state.pinnedProgress = null;
+        if (outlet.points.length === 0) {
+          state.inspectedOutletId = state.inspectedOutletId === id ? null : id;
+        } else {
+          state.inspectedOutletId = null;
+          state.selectedIds = state.selectedIds.includes(id)
+            ? state.selectedIds.filter((x) => x !== id)
+            : [...state.selectedIds, id];
+        }
+        renderAll();
+      });
+
+      chartEl.addEventListener('mousedown', (event) => {
+        if (event.target.closest('.stage-hit')) event.preventDefault();
+      });
+
+      chartEl.addEventListener('pointerover', (event) => {
+        const hit = event.target.closest('.stage-hit');
+        if (!hit) return;
+        const p = Number(hit.getAttribute('data-progress'));
+        if (Number.isFinite(p) && state.hoveredProgress !== p) {
+          state.hoveredProgress = p;
+          updateActiveVisualsOnly();
+        }
+      });
+
+      chartEl.addEventListener('pointerout', (event) => {
+        const hit = event.target.closest('.stage-hit');
+        if (!hit) return;
+        if (state.hoveredProgress !== null) {
+          state.hoveredProgress = null;
+          updateActiveVisualsOnly();
+        }
+      });
+
+      chartEl.addEventListener('focusin', (event) => {
+        const hit = event.target.closest('.stage-hit');
+        if (!hit) return;
+        const p = Number(hit.getAttribute('data-progress'));
+        if (Number.isFinite(p) && state.hoveredProgress !== p) {
+          state.hoveredProgress = p;
+          updateActiveVisualsOnly();
+        }
+      });
+
+      chartEl.addEventListener('focusout', (event) => {
+        const hit = event.target.closest('.stage-hit');
+        if (!hit) return;
+        if (state.hoveredProgress !== null) {
+          state.hoveredProgress = null;
+          updateActiveVisualsOnly();
+        }
+      });
+
+      chartEl.addEventListener('click', (event) => {
+        const hit = event.target.closest('.stage-hit');
+        if (!hit) return;
+        const p = Number(hit.getAttribute('data-progress'));
+        if (!Number.isFinite(p)) return;
+        state.inspectedOutletId = null;
+        state.pinnedProgress = state.pinnedProgress === p ? null : p;
+        updateActiveVisualsOnly();
+      });
+
+      chartEl.addEventListener('keydown', (event) => {
+        const hit = event.target.closest('.stage-hit');
+        if (!hit) return;
+        const p = Number(hit.getAttribute('data-progress'));
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          state.inspectedOutletId = null;
+          state.pinnedProgress = state.pinnedProgress === p ? null : p;
+          updateActiveVisualsOnly();
+        } else if (event.key === 'Escape') {
+          state.hoveredProgress = null;
+          state.pinnedProgress = null;
+          state.inspectedOutletId = null;
+          updateActiveVisualsOnly();
+        }
+      });
+
+      popoverEl.addEventListener('click', (event) => {
+        if (event.target.closest('.stage-popover-close')) {
+          state.hoveredProgress = null;
+          state.pinnedProgress = null;
+          state.inspectedOutletId = null;
+          renderAll();
+        }
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && (state.pinnedProgress !== null || state.inspectedOutletId !== null)) {
+          state.hoveredProgress = null;
+          state.pinnedProgress = null;
+          state.inspectedOutletId = null;
+          renderAll();
+        }
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
